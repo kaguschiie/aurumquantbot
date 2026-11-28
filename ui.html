@@ -456,7 +456,7 @@ const BOT_HOST = /^[a-z]+\.\d+-\d+-\d+-\d+\.sslip\.io$/.test(location.host), BOT
 const GERI = (() => { let g = (location.hash.match(/^#geri=(melik|fatih)$/) || [])[1];
   try { if (g) { localStorage.setItem("kqb.geri", g); history.replaceState(null, "", location.pathname + location.search); } else g = localStorage.getItem("kqb.geri"); } catch (e) {}
   return ["melik", "fatih"].includes(g) ? g : null; })();
-const BOTLAR = BOT_AD === "agresif" ? ["agresif", ...(GERI ? [GERI] : [])] : [BOT_AD, "agresif"];
+const BOTLAR = BOT_AD === "agresif" ? ["agresif", ...(GERI ? [GERI] : [])] : [BOT_AD];
 const botGit = b => { if (b === BOT_AD) return; location.href = `${location.protocol}//${b}.${location.host.split(".").slice(1).join(".")}/` + (b === "agresif" ? `#geri=${BOT_AD}` : ""); };
 const visible = t => TAB === t || DOCK.includes(t);
 const store = (k, v) => { try { v === undefined ? localStorage.removeItem(k) : localStorage.setItem(k, JSON.stringify(v)); } catch {} };
@@ -1483,7 +1483,7 @@ $("#me").onclick = e => {
   const m = document.createElement("div"); m.className = "menu"; const r = $("#me").getBoundingClientRect();
   m.style.left = r.left + "px"; m.style.bottom = (innerHeight - r.top + 6) + "px";
   m.innerHTML = (AGR ? "" : `<button onclick="pickAvatar()">Profil fotoğrafı seç</button><button onclick="go('settings')">Ayarlar ve şifre</button>`) + `<button onclick="openPal()">Hızlı geçiş (Ctrl+K)</button>` +
-    (BOT_HOST ? `<div class="dim" style="padding:6px 12px 2px;font-size:11px">Hesap değiştir</div>` + BOTLAR.map(b => `<button onclick="botGit('${b}')">${b === BOT_AD ? "✓ " : ""}${b}</button>`).join("") : "") + `<button onclick="logout()">Çıkış yap</button>`;
+    (BOT_HOST && BOTLAR.length > 1 ? `<div class="dim" style="padding:6px 12px 2px;font-size:11px">Hesap değiştir</div>` + BOTLAR.map(b => `<button onclick="botGit('${b}')">${b === BOT_AD ? "✓ " : ""}${b}</button>`).join("") : "") + `<button onclick="logout()">Çıkış yap</button>`;
   document.body.appendChild(m); setTimeout(() => addEventListener("click", () => m.remove(), {once: true}), 0);
 };
 
@@ -1492,7 +1492,7 @@ function openPal() { $("#pal").classList.add("open"); $("#palq").value = ""; ren
 function closePal() { $("#pal").classList.remove("open"); }
 function renderPal() {
   const q = $("#palq").value.trim().toLowerCase();
-  palList = [...PAGES.filter(p => allowed(p[0])).map(p => ({k: "page", id: p[0], t: p[1], s: "sayfa · Shift+Enter sağ panele"})), ...(BOT_HOST ? BOTLAR.map(b => ({k: "bot", id: b, t: "Hesap: " + b, s: b === BOT_AD ? "şu anki hesap" : "hesap değiştir"})) : []), ...SCR.map(r => ({k: "coin", id: r.sym, t: r.sym, s: "grafik"}))]
+  palList = [...PAGES.filter(p => allowed(p[0])).map(p => ({k: "page", id: p[0], t: p[1], s: "sayfa · Shift+Enter sağ panele"})), ...(BOT_HOST && BOTLAR.length > 1 ? BOTLAR.map(b => ({k: "bot", id: b, t: "Hesap: " + b, s: b === BOT_AD ? "şu anki hesap" : "hesap değiştir"})) : []), ...SCR.map(r => ({k: "coin", id: r.sym, t: r.sym, s: "grafik"}))]
     .filter(x => !q || x.t.toLowerCase().includes(q) || x.id.toLowerCase().includes(q)).slice(0, 30);
   palSel = Math.min(palSel, Math.max(0, palList.length - 1));
   $("#palitems").innerHTML = palList.map((x, i) => `<div class="it${i === palSel ? " sel" : ""}" data-i="${i}">${x.k === "page" ? `<svg viewBox="0 0 24 24" style="width:16px;height:16px;stroke:var(--acc);fill:none;stroke-width:1.8">${ICON[x.id]}</svg>` : "◆"} ${esc(x.t)}<small>${x.s}</small></div>`).join("") || '<div class="dim" style="padding:12px">Sonuç yok</div>';
